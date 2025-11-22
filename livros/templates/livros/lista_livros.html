@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Minha Biblioteca - Lista</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .disponivel { color: green; font-weight: bold; }
+        .emprestado { color: red; font-weight: bold; }
+        .livro-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
+        h1, h3 { color: #333; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        button { 
+            background-color: #f8f9fa; 
+            border: 1px solid #ced4da; 
+            padding: 5px 10px; 
+            cursor: pointer; 
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📚 Sistema de Gestão de Biblioteca</h1>
+    <p><a href="{% url 'adicionar_livro' %}">➕ Adicionar Novo Livro</a></p>
+    <hr>
+    
+    {% for livro in livros %}
+        <div class="livro-card">
+            <h3>{{ livro.titulo }} ({{ livro.ano_publicacao }})</h3>
+            <p>
+                **Autor:** {{ livro.autor }} <br>
+                **Status:** {% if livro.emprestado %}
+                    <span class="emprestado">EMPRESTADO</span>
+                    <form method="POST" action="{% url 'alternar_status' livro.id %}" style="display:inline; margin-left: 10px;">
+                        {% csrf_token %}
+                        <button type="submit">Marcar como Devolvido</button>
+                    </form>
+                {% else %}
+                    <span class="disponivel">DISPONÍVEL</span>
+                    <form method="POST" action="{% url 'alternar_status' livro.id %}" style="display:inline; margin-left: 10px;">
+                        {% csrf_token %}
+                        <button type="submit">Marcar como Emprestado</button>
+                    </form>
+                {% endif %}
+            </p>
+        </div>
+    {% empty %}
+        <p>Ainda não há livros cadastrados.</p>
+    {% endfor %}
+</body>
+</html>
